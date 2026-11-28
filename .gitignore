@@ -1,0 +1,26 @@
+@"
+# MATLAB
+*.asv
+*.m~
+*.mex*
+slprj/
+codegen/
+*.autosave
+
+# Simulink
+*.slxc
+*.mdl.r*
+*.slx.r*
+
+# Temporary and cache files
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# MATLAB generated data
+*.mat
+
+# Git
+.git/
+"@ | Set-Content -Encoding UTF8 .gitignore
