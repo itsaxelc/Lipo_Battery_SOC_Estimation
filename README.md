@@ -2,7 +2,7 @@
 ## State of Charge Estimation Using Extended Kalman Filter
 
 <p align="center">
-  <b>MATLAB · Simulink · Battery Modeling · State Estimation</b>
+  <b>MATLAB | Simulink | Battery Modeling | State Estimation</b>
 </p>
 
 <p align="center">
@@ -21,8 +21,8 @@ This project focuses on the modeling of a Lithium-Polymer (LiPo) battery and the
 
 A **3S LiPo battery pack (11.1 V, 2200 mAh)** is modeled using a first-order Thevenin equivalent circuit. Two SOC estimation approaches are implemented and evaluated:
 
-- **Coulomb Counting (CC):** current integration-based SOC estimation.
-- **Extended Kalman Filter (EKF):** nonlinear state estimation combining battery dynamics and terminal voltage measurements.
+- **Coulomb Counting (CC):** Current integration-based SOC estimation.
+- **Extended Kalman Filter (EKF):** Nonlinear state estimation combining battery dynamics and terminal voltage measurements.
 
 The project investigates estimation accuracy, robustness to measurement noise, initial SOC uncertainty, and battery model parameter variations.
 
@@ -36,7 +36,7 @@ The complete simulation workflow is developed using MATLAB and Simulink.
 - Estimate both SOC and RC polarization voltage using a two-state EKF.
 - Validate numerical consistency between MATLAB and Simulink implementations.
 - Evaluate algorithm robustness under measurement noise and parameter uncertainty.
-- Compare the performance of voltage-feedback estimation against conventional Coulomb Counting.
+- Compare voltage-feedback estimation against conventional Coulomb Counting.
 
 ## 3. Battery Specifications
 
@@ -55,7 +55,7 @@ The modeled battery is a commercial 3S LiPo pack.
 | Simulation duration | 3600 s |
 | Sampling period | 1 s |
 
-**Parameter provenance:** nominal voltage, capacity and advertised discharge rate are based on the product listing. The equivalent circuit parameters and OCV-SOC relationship are provisional engineering assumptions, not experimentally identified battery characteristics.
+**Parameter provenance:** Nominal voltage, capacity, and advertised discharge rate are based on the product listing. Equivalent circuit parameters and the OCV-SOC relationship are provisional engineering assumptions, not experimentally identified battery characteristics.
 
 ## 4. Battery Modeling
 
@@ -65,20 +65,20 @@ The battery is represented by an open-circuit voltage source, an ohmic resistanc
 
 The model contains:
 
-- \(OCV(SOC)\): open-circuit voltage.
-- \(R_0\): internal ohmic resistance.
-- \(R_1\): polarization resistance.
-- \(C_1\): polarization capacitance.
-- \(V_{RC}\): polarization voltage.
+- $OCV(SOC)$: Open-circuit voltage.
+- $R_0$: Internal ohmic resistance.
+- $R_1$: Polarization resistance.
+- $C_1$: Polarization capacitance.
+- $V_{RC}$: Polarization voltage.
 
 ### 4.2 Equivalent Circuit Parameters
 
 | Parameter | Pack Value |
 |---|---:|
-| \(R_0\) | 19.5 mΩ |
-| \(R_1\) | 11.25 mΩ |
-| \(C_1\) | 833.33 F |
-| Time constant \(\tau=R_1C_1\) | 9.375 s |
+| $R_0$ | 19.5 mΩ |
+| $R_1$ | 11.25 mΩ |
+| $C_1$ | 833.33 F |
+| Time constant $\tau=R_1C_1$ | 9.375 s |
 
 These values are provisional model parameters and are not experimental measurements.
 
@@ -86,39 +86,39 @@ These values are provisional model parameters and are not experimental measureme
 
 The state vector is defined as:
 
-\[
+$$
 x_k =
 \begin{bmatrix}
-SOC_k\\
+SOC_k \\
 V_{RC,k}
 \end{bmatrix}
-\]
+$$
 
 The discrete-time SOC equation is:
 
-\[
+$$
 SOC_{k+1}=SOC_k-\frac{\eta I_k T_s}{Q}
-\]
+$$
 
 The polarization voltage is modeled as:
 
-\[
+$$
 V_{RC,k+1}=aV_{RC,k}+R_1(1-a)I_k
-\]
+$$
 
 where:
 
-\[
+$$
 a=e^{-\frac{T_s}{R_1C_1}}
-\]
+$$
 
 The terminal voltage is calculated as:
 
-\[
+$$
 V_t=OCV(SOC)-R_0I-V_{RC}
-\]
+$$
 
-**Sign convention:** positive current corresponds to battery discharge; negative current corresponds to charging.
+**Sign convention:** Positive current corresponds to battery discharge; negative current corresponds to charging.
 
 ### 4.4 OCV-SOC Relationship
 
@@ -154,10 +154,9 @@ Simulation characteristics:
 
 Coulomb Counting estimates SOC by integrating the measured battery current over time.
 
-\[
-SOC_k=SOC_{k-1}
--\frac{\eta I_{k-1}\Delta t}{Q}
-\]
+$$
+SOC_k=SOC_{k-1}-\frac{\eta I_{k-1}\Delta t}{Q}
+$$
 
 This method is computationally simple but sensitive to current measurement bias, capacity uncertainty, and initial SOC errors.
 
@@ -167,38 +166,38 @@ The EKF combines the battery state equations with terminal voltage measurements 
 
 The state vector contains:
 
-\[
-x_k=
+$$
+x_k =
 \begin{bmatrix}
-SOC_k\\
+SOC_k \\
 V_{RC,k}
 \end{bmatrix}
-\]
+$$
 
 The state transition Jacobian is:
 
-\[
-F=
+$$
+F =
 \begin{bmatrix}
-1&0\\
-0&a
+1 & 0 \\
+0 & a
 \end{bmatrix}
-\]
+$$
 
 The voltage observation function is:
 
-\[
+$$
 h(x_k,I_k)=OCV(SOC_k)-R_0I_k-V_{RC,k}
-\]
+$$
 
 The observation Jacobian is:
 
-\[
-H_k=
+$$
+H_k =
 \begin{bmatrix}
-\frac{dOCV}{dSOC}&-1
+\frac{dOCV}{dSOC} & -1
 \end{bmatrix}
-\]
+$$
 
 The EKF performs prediction and measurement correction steps to estimate SOC and polarization voltage.
 
@@ -215,14 +214,14 @@ The same current profile and battery parameters are applied to both implementati
 | SOC | 0 |
 | OCV | 0 V |
 | Current | 0 A |
-| RC polarization voltage | \(2.38\times10^{-8}\) V |
-| Terminal voltage | \(2.38\times10^{-8}\) V |
+| RC polarization voltage | $2.38 \times 10^{-8}$ V |
+| Terminal voltage | $2.38 \times 10^{-8}$ V |
 
 The maximum terminal voltage discrepancy is approximately:
 
-\[
-7.16\times10^{-8}\ V
-\]
+$$
+7.16 \times 10^{-8}\ V
+$$
 
 These results demonstrate numerical consistency between the two implementations.
 
@@ -269,13 +268,13 @@ The EKF is evaluated under three independent parameter perturbations.
 
 | Perturbed parameter | Uncertainty | MAE | RMSE | Maximum error |
 |---|---:|---:|---:|---:|
-| Capacity \(Q\) | +10% | 0.058634% | 0.081068% | 0.213808% |
-| Ohmic resistance \(R_0\) | +20% | 0.490182% | 0.666809% | 1.720988% |
-| Polarization resistance \(R_1\) | +20% | 0.282306% | 0.382183% | 0.990052% |
+| Capacity $Q$ | +10% | 0.058634% | 0.081068% | 0.213808% |
+| Ohmic resistance $R_0$ | +20% | 0.490182% | 0.666809% | 1.720988% |
+| Polarization resistance $R_1$ | +20% | 0.282306% | 0.382183% | 0.990052% |
 
 The results indicate that the EKF is affected by errors in the equivalent circuit parameters.
 
-The \(R_0\) perturbation produces the largest estimation error among the three tested scenarios.
+The $R_0$ perturbation produces the largest estimation error among the three tested scenarios.
 
 **Note:** The parameter perturbations have different magnitudes, so these results should not be interpreted as a normalized sensitivity ranking. Metrics are calculated over valid EKF samples only.
 
@@ -300,7 +299,7 @@ The following figures document the main simulation and validation stages.
 | `15_EKF_R1_Sensitivity.png` | Polarization resistance uncertainty |
 | `16_EKF_Parameter_Sensitivity.png` | Overall parameter sensitivity comparison |
 
-Figures can be accessed in the `Results/Figures/` directory.
+Figures are stored in the `Results/Figures/` directory.
 
 ## 10. Project Structure
 
@@ -329,7 +328,7 @@ LiPo_Battery_SOC_Estimation/
     └── Data/
 ```
 
-*The tree illustrates the main project organization. Update filenames if your final repository differs.*
+*This tree illustrates the main project organization. Update filenames if your final repository differs.*
 
 ## 11. Getting Started
 
@@ -417,7 +416,7 @@ Consequently, the reported estimation errors characterize the simulated scenario
 Potential extensions include:
 
 1. Experimental characterization of the LiPo battery using controlled charge/discharge tests.
-2. Identification of \(R_0\), \(R_1\), and \(C_1\) from experimental measurements.
+2. Identification of $R_0$, $R_1$, and $C_1$ from experimental measurements.
 3. Temperature-dependent battery modeling.
 4. Investigation of battery aging and capacity estimation.
 5. Validation using independent experimental SOC reference data.
