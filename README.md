@@ -1,5 +1,5 @@
 # LiPo Battery Management System (BMS)
-## State of Charge Estimation Using Extended Kalman Filter
+## State of Charge Estimation Using an Extended Kalman Filter
 
 <p align="center">
   <b>MATLAB | Simulink | Battery Modeling | State Estimation</b>
@@ -17,7 +17,7 @@
 
 ## 1. Project Overview
 
-This project focuses on the modeling of a Lithium-Polymer (LiPo) battery and the development of State of Charge (SOC) estimation algorithms for Battery Management System (BMS) applications.
+This project focuses on modeling a Lithium-Polymer (LiPo) battery and developing State of Charge (SOC) estimation algorithms for Battery Management System (BMS) applications.
 
 A **3S LiPo battery pack (11.1 V, 2200 mAh)** is modeled using a first-order Thevenin equivalent circuit. Two SOC estimation approaches are implemented and evaluated:
 
@@ -28,17 +28,21 @@ The project investigates estimation accuracy, robustness to measurement noise, i
 
 The complete simulation workflow is developed using MATLAB and Simulink.
 
-## 2. Project Objectives
+## 2. Project Architecture
 
-- Develop a discrete-time first-order Thevenin equivalent battery model.
-- Simulate SOC evolution under dynamic discharge conditions.
-- Implement Coulomb Counting and Extended Kalman Filter algorithms.
-- Estimate both SOC and RC polarization voltage using a two-state EKF.
-- Validate numerical consistency between MATLAB and Simulink implementations.
-- Evaluate algorithm robustness under measurement noise and parameter uncertainty.
-- Compare voltage-feedback estimation against conventional Coulomb Counting.
+The project is organized around three main components:
 
-## 3. Battery Specifications
+1. **Battery modeling:** A discrete-time first-order Thevenin equivalent circuit.
+2. **SOC estimation:** Coulomb Counting and a two-state Extended Kalman Filter.
+3. **Simulation and validation:** MATLAB reference implementation and Simulink model comparison.
+
+### Simulink Model Architecture
+
+![Simulink Architecture](Results/Figures/01_Simulink_architecture.png)
+
+## 3. Battery Specifications and Modeling
+
+### 3.1 Battery Specifications
 
 The modeled battery is a commercial 3S LiPo pack.
 
@@ -57,9 +61,7 @@ The modeled battery is a commercial 3S LiPo pack.
 
 **Parameter provenance:** Nominal voltage, capacity, and advertised discharge rate are based on the product listing. Equivalent circuit parameters and the OCV-SOC relationship are provisional engineering assumptions, not experimentally identified battery characteristics.
 
-## 4. Battery Modeling
-
-### 4.1 First-Order Thevenin Equivalent Circuit
+### 3.2 First-Order Thevenin Equivalent Circuit
 
 The battery is represented by an open-circuit voltage source, an ohmic resistance, and one parallel RC polarization branch.
 
@@ -71,8 +73,6 @@ The model contains:
 - $C_1$: Polarization capacitance.
 - $V_{RC}$: Polarization voltage.
 
-### 4.2 Equivalent Circuit Parameters
-
 | Parameter | Pack Value |
 |---|---:|
 | $R_0$ | 19.5 mΩ |
@@ -82,7 +82,7 @@ The model contains:
 
 These values are provisional model parameters and are not experimental measurements.
 
-### 4.3 State Equations
+### 3.3 State Equations
 
 The state vector is defined as:
 
@@ -120,17 +120,15 @@ $$
 
 **Sign convention:** Positive current corresponds to battery discharge; negative current corresponds to charging.
 
-### 4.4 OCV-SOC Relationship
+### 3.4 OCV-SOC Relationship
 
 A lookup table is used to represent the nonlinear relationship between open-circuit voltage and SOC.
 
-The OCV values are based on a generic LiPo voltage profile and are used as provisional simulation data.
+The OCV values are based on a generic LiPo voltage profile and are used as provisional simulation data. Linear interpolation is applied between lookup table points.
 
-Linear interpolation is applied between lookup table points.
+## 4. Discharge Profiles
 
-## 5. Current Profile
-
-A dynamic discharge profile is used to evaluate the model and estimation algorithms.
+A dynamic discharge profile is used to evaluate the battery model and SOC estimation algorithms.
 
 | Time interval | Current |
 |---|---:|
@@ -148,9 +146,13 @@ Simulation characteristics:
 - Initial SOC: 90%.
 - Final reference SOC: approximately 2.88%.
 
-## 6. SOC Estimation Algorithms
+### Current Profile
 
-### 6.1 Coulomb Counting
+![Current Profile](Results/Figures/05_Current_Profile.png)
+
+## 5. SOC Estimation Algorithms
+
+### 5.1 Coulomb Counting
 
 Coulomb Counting estimates SOC by integrating the measured battery current over time.
 
@@ -160,7 +162,7 @@ $$
 
 This method is computationally simple but sensitive to current measurement bias, capacity uncertainty, and initial SOC errors.
 
-### 6.2 Extended Kalman Filter (EKF)
+### 5.2 Extended Kalman Filter (EKF)
 
 The EKF combines the battery state equations with terminal voltage measurements to correct the estimated state.
 
@@ -203,11 +205,25 @@ The EKF performs prediction and measurement correction steps to estimate SOC and
 
 The implementation uses a Joseph-form covariance update to improve numerical stability.
 
-## 7. MATLAB and Simulink Validation
+## 6. Simulation Results
 
-The battery model is implemented independently in MATLAB and Simulink.
+### 6.1 Battery Model Response
 
-The same current profile and battery parameters are applied to both implementations.
+**SOC Response**
+
+![SOC Response](Results/Figures/02_SOC_Response.png)
+
+**RC Polarization Voltage**
+
+![RC Polarization](Results/Figures/03_RC_Polarization.png)
+
+**Terminal Voltage**
+
+![Terminal Voltage](Results/Figures/04_Terminal_Voltage.png)
+
+### 6.2 MATLAB and Simulink Validation
+
+The battery model is implemented independently in MATLAB and Simulink using the same current profile and battery parameters.
 
 | Compared variable | MAE |
 |---|---:|
@@ -223,34 +239,47 @@ $$
 7.16 \times 10^{-8}\ V
 $$
 
-These results demonstrate numerical consistency between the two implementations.
+![MATLAB Simulink Validation](Results/Figures/06_Model_Validation.png)
 
-They do not establish physical accuracy against a real battery.
+These results demonstrate numerical consistency between the two implementations. They do not establish physical accuracy against a real battery.
 
-## 8. EKF Performance Evaluation
+### 6.3 Coulomb Counting Evaluation
 
-### 8.1 Ideal Simulation
+The Coulomb Counting implementation is evaluated under ideal conditions and different sources of uncertainty.
 
-Both algorithms are evaluated using the same initial SOC, battery capacity, current profile, and synthetic voltage data.
+**Ideal validation**
 
-| Algorithm | SOC MAE | SOC RMSE |
-|---|---:|---:|
-| Coulomb Counting | 0% | 0% |
-| EKF | 0% | 0% |
+![Coulomb Counting Validation](Results/Figures/07_Coulomb_Counting_Validation.png)
 
-The zero-error result is expected because the reference and estimation conditions use the same model parameters and synthetic data.
+**Current measurement bias**
 
-### 8.2 Robustness to Initial SOC Error and Voltage Noise
+![Coulomb Counting Bias](Results/Figures/07_Coulomb_Counting_Bias_Analysis.png)
 
-The EKF robustness test introduces:
+**Initial SOC bias**
+
+![Coulomb Counting Initial SOC Bias](Results/Figures/07_Coulomb_Counting_Initial_SOC_Bias.png)
+
+**Battery capacity uncertainty**
+
+![Coulomb Counting Capacity Uncertainty](Results/Figures/07_Coulomb_Counting_Battery_Capacity_Uncertainty_Analysis.png)
+
+### 6.4 EKF Performance Evaluation
+
+**SOC Estimation Comparison**
+
+![EKF SOC Comparison](Results/Figures/08_EKF_SOC_Comparison.png)
+
+Under ideal simulated conditions, both Coulomb Counting and EKF achieve zero SOC error because the reference and estimation conditions use the same model parameters and synthetic data.
+
+**Robustness to Initial SOC Error and Voltage Noise**
+
+The robustness test introduces:
 
 - True initial SOC: 90%.
 - Estimated initial SOC: 85%.
 - Initial SOC error: 5 percentage points.
 - Voltage measurement noise standard deviation: 10 mV.
 - Random seed: 1.
-
-Results:
 
 | Metric | Coulomb Counting | EKF |
 |---|---:|---:|
@@ -262,7 +291,17 @@ The EKF progressively corrects the initial SOC offset through voltage feedback, 
 
 The EKF maximum error occurs at the initial sample, before the voltage-based correction takes effect.
 
-### 8.3 Sensitivity to Battery Parameter Uncertainty
+![EKF Robustness](Results/Figures/09_EKF_Robustness.png)
+
+**Innovation Analysis**
+
+![EKF Innovation](Results/Figures/10_EKF_Innovation.png)
+
+**Kalman Gain Evolution**
+
+![EKF Kalman Gain](Results/Figures/11_EKF_Kalman_Gain.png)
+
+### 6.5 EKF Parameter Sensitivity
 
 The EKF is evaluated under three independent parameter perturbations.
 
@@ -272,96 +311,112 @@ The EKF is evaluated under three independent parameter perturbations.
 | Ohmic resistance $R_0$ | +20% | 0.490182% | 0.666809% | 1.720988% |
 | Polarization resistance $R_1$ | +20% | 0.282306% | 0.382183% | 0.990052% |
 
-The results indicate that the EKF is affected by errors in the equivalent circuit parameters.
+**Capacity Sensitivity**
 
-The $R_0$ perturbation produces the largest estimation error among the three tested scenarios.
+![EKF Capacity Sensitivity](Results/Figures/13_EKF_Capacity_Sensitivity.png)
+
+**Ohmic Resistance Sensitivity**
+
+![EKF R0 Sensitivity](Results/Figures/14_EKF_R0_Sensitivity.png)
+
+**Polarization Resistance Sensitivity**
+
+![EKF R1 Sensitivity](Results/Figures/15_EKF_R1_Sensitivity.png)
+
+**Overall Parameter Sensitivity Comparison**
+
+![EKF Parameter Sensitivity](Results/Figures/16_EKF_Parameter_Sensitivity.png)
+
+The results indicate that the EKF is affected by errors in the equivalent circuit parameters. The $R_0$ perturbation produces the largest estimation error among the three tested scenarios.
 
 **Note:** The parameter perturbations have different magnitudes, so these results should not be interpreted as a normalized sensitivity ranking. Metrics are calculated over valid EKF samples only.
 
-## 9. Simulation Results
-
-The following figures document the main simulation and validation stages.
-
-| Figure | Description |
-|---|---|
-| `01_Simulink_Architecture.png` | Simulink battery model architecture |
-| `02_SOC_Response.png` | SOC response |
-| `03_RC_Polarization.png` | RC polarization voltage |
-| `04_Terminal_Voltage.png` | Battery terminal voltage |
-| `05_Current_Profile.png` | Dynamic discharge current |
-| `06_Model_Validation.png` | MATLAB/Simulink model comparison |
-| `08_EKF_SOC_Comparison.png` | SOC estimation comparison |
-| `09_EKF_Robustness.png` | EKF robustness test |
-| `10_EKF_Innovation.png` | Innovation analysis |
-| `11_EKF_Kalman_Gain.png` | Kalman gain evolution |
-| `13_EKF_Capacity_Sensitivity.png` | Capacity uncertainty |
-| `14_EKF_R0_Sensitivity.png` | Ohmic resistance uncertainty |
-| `15_EKF_R1_Sensitivity.png` | Polarization resistance uncertainty |
-| `16_EKF_Parameter_Sensitivity.png` | Overall parameter sensitivity comparison |
-
-Figures are stored in the `Results/Figures/` directory.
-
-## 10. Project Structure
-
-The project is organized into MATLAB algorithms, Simulink implementation, and simulation results.
+## 7. Project Structure
 
 ```text
 LiPo_Battery_SOC_Estimation/
-│
-├── MATLAB/
-│   ├── battery_parameters.m
-│   ├── generate_current_profile.m
-│   └── battery_model_1RC.m
 │
 ├── Algorithms/
 │   ├── coulomb_counting.m
 │   ├── ekf_parameters.m
 │   ├── ekf_soc_estimation.m
-│   ├── performance_metrics.m
-│   └── test_ekf_robustness.m
+│   ├── plot_ekf_diagnostics.m
+│   ├── plot_ekf_results.m
+│   ├── plot_ekf_robustness.m
+│   ├── test_coulomb_counting.m
+│   ├── test_ekf_robustness.m
+│   ├── test_ekf_single_step.m
+│   └── test_ekf_soc_estimation.m
+│
+├── MATLAB/
+│   ├── battery_model_1RC.m
+│   ├── battery_parameters.m
+│   ├── generate_current_profile.m
+│   └── generate_validation_figures.m
 │
 ├── Simulink/
 │   └── battery_1RC.slx
 │
-└── Results/
-    ├── Figures/
-    └── Data/
+├── Results/
+│   └── Figures/
+│       ├── 01_Simulink_architecture.png
+│       ├── 02_SOC_Response.png
+│       ├── 03_RC_Polarization.png
+│       ├── 04_Terminal_Voltage.png
+│       ├── 05_Current_Profile.png
+│       ├── 06_Model_Validation.png
+│       ├── 07_Coulomb_Counting_*.png
+│       ├── 08_EKF_SOC_Comparison.png
+│       ├── 09_EKF_Robustness.png
+│       ├── 10_EKF_Innovation.png
+│       ├── 11_EKF_Kalman_Gain.png
+│       ├── 12_EKF_Validation_Summary.png
+│       ├── 13_EKF_Capacity_Sensitivity.png
+│       ├── 14_EKF_R0_Sensitivity.png
+│       ├── 15_EKF_R1_Sensitivity.png
+│       └── 16_EKF_Parameter_Sensitivity.png
+│
+├── profiles/
+│   ├── profile1.png
+│   ├── profile1_graph.png
+│   ├── profile2.png
+│   ├── profile2_graph.png
+│   ├── profile3.png
+│   └── profile3_graph.png
+│
+├── LICENSE
+├── README.md
+├── Tables.docx
+└── .gitignore
 ```
 
-*This tree illustrates the main project organization. Update filenames if your final repository differs.*
-
-## 11. Getting Started
+## 8. Getting Started
 
 ### Requirements
 
 - MATLAB R2018a or later.
 - Simulink 9.1 or compatible version.
-- MATLAB scripts and the Simulink model included in the repository.
 
-### Setup
-
-Clone the repository:
+### Clone the Repository
 
 ```bash
-git clone https://github.com/itsaxelc/LiPo_Battery_SOC_Estimation.git
+git clone https://github.com/itsaxelc/Lipo_Battery_SOC_Estimation.git
+cd Lipo_Battery_SOC_Estimation
 ```
 
-Open MATLAB and navigate to the project directory:
+### Initialize the MATLAB Environment
+
+Open MATLAB in the project root directory and execute:
 
 ```matlab
-cd('LiPo_Battery_SOC_Estimation')
+addpath('MATLAB')
+addpath('Algorithms')
 ```
 
-Initialize battery parameters:
+Initialize battery parameters and generate the current profile:
 
 ```matlab
-cd('MATLAB')
 battery_parameters
-```
-
-Generate the dynamic current profile:
-
-```matlab
 generate_current_profile
 ```
 
@@ -383,20 +438,14 @@ current_input = timeseries( ...
 Open the Simulink model:
 
 ```matlab
-open_system('../Simulink/battery_1RC.slx')
+open_system('Simulink/battery_1RC.slx')
 ```
 
-Run the model after confirming that the model configuration and workspace variables are available.
+Run the model after confirming that the required workspace variables are available.
 
-**Important:** Run the setup scripts before executing the Simulink model. The model uses the `current_input` workspace variable.
+**Important:** The Simulink model uses the `current_input` workspace variable. Run the initialization scripts before starting the simulation.
 
-For the estimation algorithms, add the `Algorithms` directory to the MATLAB path:
-
-```matlab
-addpath('../Algorithms')
-```
-
-## 12. Limitations
+## 9. Limitations
 
 The current implementation is a simulation-based study and has several limitations:
 
@@ -411,7 +460,7 @@ The current implementation is a simulation-based study and has several limitatio
 
 Consequently, the reported estimation errors characterize the simulated scenarios and should not be interpreted as experimentally demonstrated BMS accuracy.
 
-## 13. Future Improvements
+## 10. Future Improvements
 
 Potential extensions include:
 
@@ -423,7 +472,7 @@ Potential extensions include:
 6. Embedded implementation of the EKF in C on an STM32 microcontroller.
 7. Integration of voltage, current, and temperature monitoring for a complete BMS prototype.
 
-## 14. References
+## 11. References
 
 - [Battery modeling and SOC estimation – Energies, 2017, 10(6), 764](https://www.mdpi.com/1996-1073/10/6/764)
 - [Battery modeling and estimation – Energies, 2011, 4(4), 582](https://www.mdpi.com/1996-1073/4/4/582)
@@ -444,5 +493,3 @@ Interested in avionics, embedded systems, control systems, and autonomous aerial
 - GitHub: [@itsaxelc](https://github.com/itsaxelc)
 
 ---
-
-*This project was developed for academic and engineering purposes. It is not a certified battery protection system and should not be used as the sole safety mechanism for a physical battery pack.*
