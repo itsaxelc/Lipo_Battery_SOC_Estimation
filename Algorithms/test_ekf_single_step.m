@@ -19,7 +19,7 @@ P = P0;
 
 % First current sample
 I = current_profile.current_A(1);
-I_voltage = current_profile.current_A(2);   % Mesure à t=1
+I_voltage = current_profile.current_A(2);   % Mesure ï¿½ t=1
 
 % Example measured voltage
 V_measured = model_matlab.Vterminal_V(2);
@@ -45,9 +45,7 @@ idx = find(SOC_table <= SOC_pred, 1, 'last');
 
 idx = max(1, min(idx, length(SOC_table)-1));
 
-dOCV_dSOC = ...
-    (OCV_table(idx+1)-OCV_table(idx)) / ...
-    (SOC_table(idx+1)-SOC_table(idx));
+dOCV_dSOC = (OCV_table(idx+1)-OCV_table(idx))/(SOC_table(idx+1)-SOC_table(idx));
 
 H = [dOCV_dSOC, -1];
 

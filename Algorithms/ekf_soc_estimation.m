@@ -1,6 +1,5 @@
 
-function result = ekf_soc_estimation( ...
-    current_A, voltage_V, time_s, battery, simulation, ekf)
+function result = ekf_soc_estimation(current_A, voltage_V, time_s, battery, simulation, ekf)
 
 % ============================================================
 % EXTENDED KALMAN FILTER - LiPo SOC ESTIMATION
@@ -77,18 +76,13 @@ if x(1) >= SOC_min_OCV && x(1) <= SOC_max_OCV
 
     SOC_est(1) = x(1);
     VRC_est(1) = x(2);
-
     OCV_initial = interp1(SOC_table, OCV_table, x(1));
-
-    Vterminal_est(1) = OCV_initial ...
-                     - R0*current_A(1) ...
-                     - x(2);
+    Vterminal_est(1) = OCV_initial-R0*current_A(1)-x(2);
 end
 
 %% 4. EKF recursive estimation
 
 for k = 2:N
-
     % Stop EKF if estimated SOC is outside OCV domain
     if x(1) < SOC_min_OCV || x(1) > SOC_max_OCV
         break;
@@ -96,21 +90,19 @@ for k = 2:N
 
     %% Prediction
 
-    dt = time_s(k) - time_s(k-1);
+    dt = time_s(k)-time_s(k-1);
 
     % State prediction
     SOC_pred = x(1) - eta*current_A(k-1)*dt/Q;
 
-    VRC_pred = exp(-dt/(R1*C1))*x(2) ...
-             + R1*(1-exp(-dt/(R1*C1)))*current_A(k-1);
+    VRC_pred = exp(-dt/(R1*C1))*x(2) + R1*(1-exp(-dt/(R1*C1)))*current_A(k-1);
 
     x_pred = [SOC_pred; VRC_pred];
 
     % State transition Jacobian
     a_k = exp(-dt/(R1*C1));
 
-    F = [1 0;
-         0 a_k];
+    F = [1 0; 0 a_k];
 
     % Covariance prediction
     P_pred = F*P*F' + Qn;
@@ -126,9 +118,7 @@ for k = 2:N
 
     OCV_pred = interp1(SOC_table, OCV_table, SOC_pred, 'linear');
 
-    V_pred = OCV_pred ...
-           - R0*current_A(k) ...
-           - VRC_pred;
+    V_pred = OCV_pred-R0*current_A(k)-VRC_pred;
 
     %% Observation Jacobian
 
@@ -136,15 +126,13 @@ for k = 2:N
 
     idx = max(1, min(idx, length(SOC_table)-1));
 
-    dOCV_dSOC = ...
-        (OCV_table(idx+1)-OCV_table(idx)) / ...
-        (SOC_table(idx+1)-SOC_table(idx));
+    dOCV_dSOC = (OCV_table(idx+1)-OCV_table(idx))/(SOC_table(idx+1)-SOC_table(idx));
 
     H = [dOCV_dSOC, -1];
 
     %% Correction
 
-    innovation(k) = voltage_V(k) - V_pred;
+    innovation(k) = voltage_V(k)-V_pred;
 
     S = H*P_pred*H' + Rn;
 
@@ -158,7 +146,7 @@ for k = 2:N
     % Joseph covariance update
     I2 = eye(2);
 
-    P = (I2-K*H)*P_pred*(I2-K*H)' + K*Rn*K';
+    P = (I2-K*H)*P_pred*(I2-K*H)'+K*Rn*K';
 
     %% Store results
 
@@ -171,9 +159,7 @@ for k = 2:N
 
     OCV_corrected = interp1(SOC_table, OCV_table, x(1), 'linear');
 
-    Vterminal_est(k) = OCV_corrected ...
-                     - R0*current_A(k) ...
-                     - x(2);
+    Vterminal_est(k) = OCV_corrected-R0*current_A(k)-x(2);
 
     kalman_gain(:,k) = K;
 

@@ -1,7 +1,6 @@
 
 %% GENERATE_CURRENT_PROFILE
 % LiPo 3S - Current Profile Generator
-% Compatible with MATLAB R2018a
 %
 % Convention:
 % Positive current = discharge
@@ -37,52 +36,40 @@ switch profile_type
 
     case 1
         %% Constant discharge: 1C
-
         I(:) = battery.capacity_Ah;
 
     case 2
         %% Pulsed discharge
-
         for k = 1:N
 
             time = t(k);
-
             if mod(time, 120) < 60
                 I(k) = 2.2;
             else
                 I(k) = 0;
             end
-
         end
 
     case 3
         %% Dynamic current profile
 
         for k = 1:N
-
             time = t(k);
-
             if time < 600
                 I(k) = 1.0;
-
             elseif time < 1200
                 I(k) = 3.0;
-
             elseif time < 1800
                 I(k) = 0.5;
-
             elseif time < 2400
                 I(k) = 4.0;
-
             else
                 I(k) = 1.5;
-
             end
 
         end
 
     otherwise
-
         error('Invalid current profile type.');
 
 end
@@ -90,22 +77,17 @@ end
 %% Calculate theoretical SOC
 
 SOC_true = zeros(N,1);
-
 SOC_true(1) = SOC_initial;
-
 for k = 2:N
 
     % Stop discharge when battery is empty
     if SOC_true(k-1) <= 0 && I(k) > 0
         I(k) = 0;
     end
-
-    SOC_true(k) = SOC_true(k-1) ...
-        - I(k-1)*Ts/Q;
+    SOC_true(k) = SOC_true(k-1)-I(k-1)*Ts/Q;
 
     % SOC physical limits
     SOC_true(k) = max(0, min(1, SOC_true(k)));
-
 end
 
 %% Store simulation inputs
@@ -145,9 +127,7 @@ fprintf('Profile type        : %d\n', profile_type);
 fprintf('Duration            : %.1f s\n', t(end));
 fprintf('Maximum current     : %.2f A\n', max(I));
 fprintf('Minimum current     : %.2f A\n', min(I));
-fprintf('Initial SOC         : %.2f %%\n', ...
-    SOC_true(1)*100);
-fprintf('Final SOC           : %.2f %%\n', ...
-    SOC_true(end)*100);
+fprintf('Initial SOC         : %.2f %%\n', SOC_true(1)*100);
+fprintf('Final SOC           : %.2f %%\n', SOC_true(end)*100);
 
 fprintf('===========================\n');

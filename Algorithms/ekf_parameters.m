@@ -5,8 +5,7 @@
 sigma_SOC_initial = 0.05;
 sigma_VRC_initial = 0.01;
 
-P0 = diag([sigma_SOC_initial^2, ...
-           sigma_VRC_initial^2]);
+P0 = diag([sigma_SOC_initial^2, sigma_VRC_initial^2]);
 
 % Process noise covariance
 Qn = diag([1e-7, 1e-6]);

@@ -11,8 +11,7 @@ current_A = current_profile.current_A;
 time_s = current_profile.time_s;
 
 % Run Coulomb Counting
-SOC_CC = coulomb_counting(current_A, time_s, ...
-                          Q, SOC_initial, eta);
+SOC_CC = coulomb_counting(current_A, time_s, Q, SOC_initial, eta);
 %% Current sensor bias experiment
 
 current_bias_A = 0.05;  % +50 mA sensor bias
@@ -21,12 +20,7 @@ current_bias_A = 0.05;  % +50 mA sensor bias
 current_measured_A = current_profile.current_A + current_bias_A;
 
 % Coulomb Counting with biased current
-SOC_CC_biased = coulomb_counting( ...
-    current_measured_A, ...
-    time_s, ...
-    Q, ...
-    SOC_initial, ...
-    eta);
+SOC_CC_biased = coulomb_counting(current_measured_A, time_s, Q, SOC_initial, eta);
 
 % Error relative to reference
 error_biased = SOC_reference - SOC_CC_biased;
@@ -51,7 +45,6 @@ plot(time_s, SOC_reference*100, 'b', 'LineWidth', 1.8);
 hold on;
 
 plot(time_s, SOC_CC*100, 'g--', 'LineWidth', 1.5);
-
 plot(time_s, SOC_CC_biased*100, 'r-.', 'LineWidth', 1.5);
 
 grid on;
@@ -60,10 +53,7 @@ xlabel('Time (s)');
 ylabel('State of Charge (%)');
 title('Coulomb Counting Sensitivity to Current Sensor Bias');
 
-legend('Reference SOC', ...
-       'Ideal Coulomb Counting', ...
-       'Biased Coulomb Counting', ...
-       'Location', 'best');
+legend('Reference SOC','Ideal Coulomb Counting','Biased Coulomb Counting','Location', 'best');
 
 hold off;
 
@@ -75,12 +65,7 @@ capacity_error = -0.10;  % -10% capacity estimation error
 Q_estimated = Q * (1 + capacity_error);
 
 % Coulomb Counting with incorrect capacity
-SOC_CC_capacity = coulomb_counting( ...
-    current_A, ...
-    time_s, ...
-    Q_estimated, ...
-    SOC_initial, ...
-    eta);
+SOC_CC_capacity = coulomb_counting(current_A, time_s, Q_estimated, SOC_initial, eta);
 
 % Error relative to reference
 error_capacity = SOC_reference - SOC_CC_capacity;
@@ -107,20 +92,14 @@ plot(time_s, SOC_reference*100, 'b', 'LineWidth', 1.8);
 hold on;
 
 plot(time_s, SOC_CC*100, 'g--', 'LineWidth', 1.5);
-
 plot(time_s, SOC_CC_capacity*100, 'r-.', 'LineWidth', 1.5);
 
 grid on;
 
 xlabel('Time (s)');
 ylabel('State of Charge (%)');
-
 title('Coulomb Counting Sensitivity to Battery Capacity Uncertainty');
-
-legend('Reference SOC', ...
-       'Ideal Coulomb Counting', ...
-       'Estimated Capacity (-10%)', ...
-       'Location', 'best');
+legend('Reference SOC','Ideal Coulomb Counting', 'Estimated Capacity (-10%)', 'Location', 'best');
 
 hold off;
 
@@ -150,12 +129,7 @@ fprintf('Maximum SOC error : %.8f %%\n', MAX_ERROR);
 SOC_initial_estimated = 0.85;  % Actual initial SOC is 0.90
 
 % Coulomb Counting with incorrect initial SOC
-SOC_CC_initial_error = coulomb_counting( ...
-    current_A, ...
-    time_s, ...
-    Q, ...
-    SOC_initial_estimated, ...
-    eta);
+SOC_CC_initial_error = coulomb_counting(current_A, time_s, Q, SOC_initial_estimated, eta);
 
 % Error relative to reference
 error_initial = SOC_reference - SOC_CC_initial_error;
@@ -167,8 +141,7 @@ MAX_ERROR_initial = max(abs(error_initial)) * 100;
 fprintf('\n--- Initial SOC Uncertainty Experiment ---\n');
 fprintf('Real initial SOC      : %.2f %%\n', SOC_initial*100);
 fprintf('Estimated initial SOC : %.2f %%\n', SOC_initial_estimated*100);
-fprintf('Initial SOC error     : %.2f points\n', ...
-    (SOC_initial_estimated-SOC_initial)*100);
+fprintf('Initial SOC error     : %.2f points\n', (SOC_initial_estimated-SOC_initial)*100);
 fprintf('Final reference SOC   : %.4f %%\n', SOC_reference(end)*100);
 fprintf('Final estimated SOC   : %.4f %%\n', SOC_CC_initial_error(end)*100);
 fprintf('SOC MAE               : %.6f %%\n', MAE_initial);
@@ -183,7 +156,6 @@ plot(time_s, SOC_reference*100, 'b', 'LineWidth', 1.8);
 hold on;
 
 plot(time_s, SOC_CC*100, 'g--', 'LineWidth', 1.5);
-
 plot(time_s, SOC_CC_initial_error*100, 'r-.', 'LineWidth', 1.5);
 
 grid on;
@@ -193,10 +165,7 @@ ylabel('State of Charge (%)');
 
 title('Coulomb Counting Sensitivity to Initial SOC Error');
 
-legend('Reference SOC', ...
-       'Ideal Coulomb Counting', ...
-       'Initial SOC = 85%', ...
-       'Location', 'best');
+legend('Reference SOC', 'Ideal Coulomb Counting','Initial SOC = 85%', 'Location', 'best');
 
 hold off;
 
@@ -213,7 +182,5 @@ box on;
 
 xlabel('Time (s)');
 ylabel('State of Charge (%)');
-
 title('SOC Estimation - Coulomb Counting');
-
 legend('Reference SOC','Coulomb Counting','Location','best');

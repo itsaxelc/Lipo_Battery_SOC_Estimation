@@ -1,6 +1,5 @@
 
-function soc_est = coulomb_counting(current_A, time_s, ...
-                                    capacity_As, SOC_initial, eta)
+function soc_est = coulomb_counting(current_A, time_s, capacity_As, SOC_initial, eta)
 
 % COULOMB_COUNTING
 % Battery State of Charge estimation using current integration.
@@ -10,14 +9,14 @@ function soc_est = coulomb_counting(current_A, time_s, ...
 %   I < 0 : Charging
 %
 % Inputs:
-%   current_A  : Measured current [A]
-%   time_s     : Time vector [s]
+%   current_A : Measured current [A]
+%   time_s : Time vector [s]
 %   capacity_As: Battery capacity [A.s]
 %   SOC_initial: Initial SOC [0...1]
-%   eta        : Coulombic efficiency [0...1]
+%   eta : Coulombic efficiency [0...1]
 %
 % Output:
-%   soc_est    : Estimated SOC [0...1]
+%   soc_est : Estimated SOC [0...1]
 
     current_A = current_A(:);
     time_s = time_s(:);
@@ -48,14 +47,9 @@ function soc_est = coulomb_counting(current_A, time_s, ...
     soc_est(1) = SOC_initial;
 
     for k = 2:N
-
-        dt = time_s(k) - time_s(k-1);
-
-        soc_est(k) = soc_est(k-1) ...
-                   - eta * current_A(k-1) * dt / capacity_As;
-
+        dt = time_s(k)-time_s(k-1);
+        soc_est(k) = soc_est(k-1)-eta*current_A(k-1)*dt/capacity_As;
         soc_est(k) = min(max(soc_est(k),0),1);
-
     end
 
 end
