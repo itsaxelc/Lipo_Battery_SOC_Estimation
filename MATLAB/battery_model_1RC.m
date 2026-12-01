@@ -8,12 +8,12 @@ function model = battery_model_1RC(battery, simulation, current_profile)
 %   I < 0 : charge
 %
 % Inputs:
-%   battery         : battery parameters structure
-%   simulation      : simulation configuration structure
+%   battery : battery parameters structure
+%   simulation : simulation configuration structure
 %   current_profile : time and current vectors
 %
 % Output:
-%   model           : SOC, OCV, RC polarization and terminal voltage
+%   model : SOC, OCV, RC polarization and terminal voltage
 
 %% 1. Validate inputs
 
@@ -75,9 +75,8 @@ if SOC_initial < 0 || SOC_initial > 1
     error('Initial SOC must be between 0 and 1.');
 end
 
-if length(SOC_table) ~= length(OCV_table) || ...
-   any(diff(SOC_table) <= 0)
-    error('Invalid OCV lookup table.');
+if length(SOC_table) ~= length(OCV_table) || any(diff(SOC_table) <= 0)
+    error('Invalid OCV lookup table');
 end
 
 %% 4. Preallocate model variables
@@ -96,7 +95,7 @@ VRC(1) = VRC_initial;
 
 %% 5. Discrete-time RC model coefficient
 
-a = exp(-Ts / (R1 * C1));
+a = exp(-Ts/(R1*C1));
 
 %% 6. Simulation loop
 
@@ -145,6 +144,6 @@ model.Vohmic_V = Vohmic;
 model.Vterminal_V = Vterminal;
 
 model.RC_coefficient = a;
-model.time_constant_s = R1 * C1;
+model.time_constant_s = R1*C1;
 
 end

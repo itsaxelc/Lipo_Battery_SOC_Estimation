@@ -25,45 +25,26 @@ battery.advertised_discharge_A = battery.advertised_discharge_C * battery.capaci
 %% Equivalent Circuit Model - 1RC
 
 % Provisional parameters per cell
-battery.ECM.R0_cell_Ohm = 0.0065;
-battery.ECM.R1_cell_Ohm = 0.00375;
-battery.ECM.C1_cell_F = 2500;
-
-% Equivalent parameters for the 3S pack
-battery.ECM.R0_Ohm = battery.N_series * battery.ECM.R0_cell_Ohm;
-
-battery.ECM.R1_Ohm = battery.N_series * battery.ECM.R1_cell_Ohm;
-
-battery.ECM.C1_F = battery.ECM.C1_cell_F / battery.N_series;
-
-battery.ECM.tau_s = battery.ECM.R1_Ohm * battery.ECM.C1_F;
-
-%% Equivalent Circuit Model - Thevenin 1RC
-
-% Provisional parameters per cell
 battery.ECM.R0_cell_Ohm = 6.5e-3;
 battery.ECM.R1_cell_Ohm = 3.75e-3;
-battery.ECM.C1_cell_F   = 2500;
+battery.ECM.C1_cell_F = 2500;
 
 % Equivalent parameters for the complete series pack
-battery.ECM.R0_Ohm = battery.N_series * battery.ECM.R0_cell_Ohm;
-
-battery.ECM.R1_Ohm = battery.N_series * battery.ECM.R1_cell_Ohm;
-
-battery.ECM.C1_F = battery.ECM.C1_cell_F / battery.N_series;
+battery.ECM.R0_Ohm = battery.N_series*battery.ECM.R0_cell_Ohm;
+battery.ECM.R1_Ohm = battery.N_series*battery.ECM.R1_cell_Ohm;
+battery.ECM.C1_F = battery.ECM.C1_cell_F/battery.N_series;
 
 % RC time constant
-battery.ECM.tau_s = battery.ECM.R1_Ohm * battery.ECM.C1_F;
+battery.ECM.tau_s = battery.ECM.R1_Ohm*battery.ECM.C1_F;
 
 %% OCV-SOC characteristic
 
 % Provisional generic cell-level OCV table
 battery.OCV.SOC = [0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9; 1.0];
-
 battery.OCV.voltage_cell_V = [3.60; 3.68; 3.73; 3.77; 3.80; 3.84; 3.90; 3.98; 4.08; 4.20];
 
 % Equivalent 3S pack OCV
-battery.OCV.voltage_V = battery.N_series * battery.OCV.voltage_cell_V;
+battery.OCV.voltage_V = battery.N_series*battery.OCV.voltage_cell_V;
 
 %% 4. Simulation configuration
 
